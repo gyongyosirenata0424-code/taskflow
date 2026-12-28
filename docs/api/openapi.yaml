@@ -1,0 +1,185 @@
+openapi: 3.1.0 # Eszközkompatibilitás (Swagger Editor / IntelliJ OpenAPI plugin) miatt 3.1.0 verzióval dokumentálva
+info:
+  title: TaskFlow REST API
+  version: 1.0.0
+  description: >
+    A TaskFlow csapat szintű feladat- és Kanban-kezelő alkalmazás publikus API szerződése.
+    A sémák kizárólag a kliens számára szükséges DTO mezőket tartalmazzák.
+
+servers:
+  - url: http://localhost:8080/api
+    description: Lokális fejlesztői és Docker Compose szerver
+
+paths:
+  /projects/{projectId}/tasks:
+    post:
+      summary: Új feladat létrehozása a projektben (FR-01)
+      operationId: createTask
+      tags:
+        - Tasks
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          description: A célprojekt egyedi azonosítója
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskRequest'
+      responses:
+        '201':
+          description: A feladat sikeresen létrejött TO_DO státuszban
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+        '400':
+          description: Validációs hiba (pl. üres vagy túl hosszú cím)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+              example:
+                type: "https://example.com"
+                title: "Érvénytelen feladatadatok"
+                status: 400
+                detail: "A feladat címe kötelező, és nem lehet üres."
+                instance: "/api/projects/1/tasks"
+        '403':
+          description: Jogosultsági hiba (a felhasználó nem ADMIN a projektben)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+              example:
+                type: "https://example.com"
+                title: "Hozzáférés megtagadva"
+                status: 403
+                detail: "Nincs jogosultságod új feladatot létrehozni ebben a projektben."
+                instance: "/api/projects/1/tasks"
+
+components:
+  schemas:
+    CreateTaskRequest:
+      type: object
+      description: Kliens oldali kérés új feladat létrehozásához (FR-01 acceptance criteria alapján)
+      required:
+        - title
+        - priority
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: '.*\S.*'
+          description: A feladat rövid, nem üres címe (FR-01 kötelező mező)
+          example: "Kanban tábla szűrés megvalósítása"
+        description:
+          type: string
+          maxLength: 2000
+          description: Részletes feladatleírás (opcionális)
+          example: "Lehessen szűrni a feladatokat felelős (assignee) alapján."
+        priority:
+          type: string
+          enum:
+            - LOW
+            - MEDIUM
+            - HIGH
+          description: A feladat prioritása (FR-01 kötelező mező)
+          example: "HIGH"
+        assigneeId:
+          type: integer
+          format: int64
+          nullable: true
+          description: A kijelölt csapattag azonosítója (opcionális)
+          example: 2
+        dueDate:
+          type: string
+          format: date
+          nullable: true
+          description: A feladat határideje YYYY-MM-DD formátumban (opcionális)
+          example: "2026-04-15"
+
+    TaskResponse:
+      type: object
+      description: A kliens számára visszaadott feladat DTO (belső adatbázis-mezők nélkül)
+      required:
+        - id
+        - projectId
+        - title
+        - status
+        - priority
+        - createdAt
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 101
+        projectId:
+          type: integer
+          format: int64
+          example: 1
+        title:
+          type: string
+          example: "Kanban tábla szűrés megvalósítása"
+        description:
+          type: string
+          nullable: true
+          example: "Lehessen szűrni a feladatokat felelős (assignee) alapján."
+        status:
+          type: string
+          enum:
+            - TO_DO
+            - IN_PROGRESS
+            - REVIEW
+            - DONE
+          description: Új feladat esetén mindig TO_DO (FR-01)
+          example: "TO_DO"
+        priority:
+          type: string
+          enum:
+            - LOW
+            - MEDIUM
+            - HIGH
+          example: "HIGH"
+        assigneeId:
+          type: integer
+          format: int64
+          nullable: true
+          example: 2
+        dueDate:
+          type: string
+          format: date
+          nullable: true
+          example: "2026-04-15"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-03-22T10:15:30Z"
+
+    ProblemDetail:
+      type: object
+      description: RFC 9457 (application/problem+json) szabványos hibaválasz formátum
+      required:
+        - type
+        - title
+        - status
+        - detail
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
