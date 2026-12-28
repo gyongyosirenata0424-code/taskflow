@@ -1,0 +1,36 @@
+---
+title: "TaskFlow — C4 Container Diagram"
+---
+flowchart TB
+%% Szerepkörök (Actors)
+    member["<b>Projekt tag</b><br/><i>[Person]</i><br/>Feladatokat tekint meg és státuszt vált"]
+    admin["<b>Projektadminisztrátor</b><br/><i>[Person]</i><br/>Feladatokat hoz létre és felelősöket jelöl ki"]
+
+%% TaskFlow Rendszerhatár (System Boundary)
+    subgraph taskflow_boundary ["TaskFlow [Software System]"]
+        web_ui["<b>Web UI</b><br/><i>[Container: HTML5, CSS, JavaScript]</i><br/>Interaktív Kanban táblát és feladatkezelő<br/>böngészős felületet biztosít a felhasználóknak."]
+
+        api["<b>Application / API</b><br/><i>[Container: Java / REST API]</i><br/>Kezeli a jogosultságokat, az üzleti szabályokat,<br/>és kiszolgálja a kliens kéréseit."]
+
+        db["<b>Relational Database</b><br/><i>[Container: PostgreSQL / MySQL]</i><br/>Tárolja a felhasználók, projektek, feladatok<br/>és megjegyzések adatait."]
+    end
+
+%% Indokolt külső rendszer
+    github["<b>GitHub</b><br/><i>[External Software System]</i><br/>Forráskód-kezelő és PR hivatkozási platform"]
+
+%% Kapcsolatok és kommunikáció jellege
+    member -->|"Használja a felületet<br/>[HTTPS]"| web_ui
+    admin -->|"Használja a felületet<br/>[HTTPS]"| web_ui
+
+    web_ui -->|"API hívásokat küld<br/>[HTTPS / JSON]"| api
+    api -->|"Olvas és ír az adatbázisba<br/>[SQL / JDBC]"| db
+    api -.->|"Lekéri/hivatkozza az Issue és PR adatokat<br/>[HTTPS / REST API]"| github
+
+%% Stílusok
+    style taskflow_boundary fill:#f4f8fb,stroke:#1168bd,stroke-width:2px,stroke-dasharray: 5 5
+    style web_ui fill:#438dd5,stroke:#2e6295,color:#ffffff
+    style api fill:#438dd5,stroke:#2e6295,color:#ffffff
+    style db fill:#438dd5,stroke:#2e6295,color:#ffffff
+    style member fill:#08427b,stroke:#052e56,color:#ffffff
+    style admin fill:#08427b,stroke:#052e56,color:#ffffff
+    style github fill:#999999,stroke:#6b6b6b,color:#ffffff
