@@ -1,0 +1,56 @@
+---
+title: "TaskFlow — Logikai és Fizikai Entitás-Kapcsolati Diagram (ERD)"
+---
+erDiagram
+    USERS ||--o{ MEMBERSHIPS : "tagja (1:N)"
+    PROJECTS ||--o{ MEMBERSHIPS : "tartalmazza (1:N)"
+    USERS ||--o{ PROJECTS : "létrehozza (1:N)"
+    PROJECTS ||--o{ TASKS : "rendelkezik (1:N)"
+    USERS ||--o{ TASKS : "felelőse (0..1:N)"
+    TASKS ||--o{ COMMENTS : "tartalmaz (1:N)"
+    USERS ||--o{ COMMENTS : "írja (1:N)"
+
+    USERS {
+        int id PK
+        varchar email UK "NOT NULL, UNIQUE"
+        varchar full_name "NOT NULL"
+        varchar password_hash "NOT NULL"
+        timestamp created_at "NOT NULL"
+    }
+
+    PROJECTS {
+        int id PK
+        varchar name "NOT NULL"
+        text description
+        int created_by FK "NOT NULL -> USERS.id"
+        timestamp created_at "NOT NULL"
+    }
+
+    MEMBERSHIPS {
+        int id PK
+        int user_id FK "NOT NULL, UK -> USERS.id"
+        int project_id FK "NOT NULL, UK -> PROJECTS.id"
+        varchar role "NOT NULL, CHECK (ADMIN, MEMBER)"
+        timestamp joined_at "NOT NULL"
+    }
+
+    TASKS {
+        int id PK
+        int project_id FK "NOT NULL -> PROJECTS.id"
+        varchar title "NOT NULL"
+        text description
+        varchar status "NOT NULL, CHECK (TO_DO, IN_PROGRESS, REVIEW, DONE)"
+        varchar priority "NOT NULL, CHECK (LOW, MEDIUM, HIGH)"
+        int assignee_id FK "NULL -> USERS.id"
+        date due_date
+        timestamp created_at "NOT NULL"
+        timestamp updated_at "NOT NULL"
+    }
+
+    COMMENTS {
+        int id PK
+        int task_id FK "NOT NULL -> TASKS.id"
+        int author_id FK "NOT NULL -> USERS.id"
+        text content "NOT NULL"
+        timestamp created_at "NOT NULL"
+    }

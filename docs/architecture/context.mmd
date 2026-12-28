@@ -1,0 +1,28 @@
+---
+title: "TaskFlow — C4 System Context Diagram (MVP Scope: böngészős feladat- és Kanban-kezelés)"
+---
+flowchart TB
+%% Szerepkörök (Actors)
+    member["<b>Projekt tag</b><br/><i>[Person]</i><br/>Feladatokat tekint meg, státuszt vált,<br/>szűr és megjegyzéseket ír"]
+    admin["<b>Projektadminisztrátor</b><br/><i>[Person]</i><br/>Feladatokat hoz létre, felelősöket<br/>jelöl ki és jogosultságokat kezel"]
+
+%% Központi rendszer (Software System)
+subgraph boundary [" "]
+taskflow["<b>TaskFlow</b><br/><i>[Software System]</i><br/>Csapat szintű feladat- és issue-kezelő<br/>webalkalmazás Kanban táblával"]
+end
+
+%% Közvetlen külső rendszer (External System)
+github["<b>GitHub</b><br/><i>[External Software System]</i><br/>Forráskód-kezelő és Issue/PR<br/>hivatkozási platform"]
+
+%% Kapcsolatok igékkel
+member -->|"Megtekinti és frissíti a feladatokat<br/>[HTTPS / Web UI]"| taskflow
+admin -->|"Létrehozza és kiosztja a feladatokat<br/>[HTTPS / Web UI]"| taskflow
+taskflow -.->|"Hivatkozik a repó és PR azonosítókra<br/>[HTTPS]"| github
+
+%% Stílusok a C4 megjelenéshez
+style taskflow fill:#1168bd,stroke:#0b4884,color:#ffffff
+style member fill:#08427b,stroke:#052e56,color:#ffffff
+style admin fill:#08427b,stroke:#052e56,color:#ffffff
+style github fill:#999999,stroke:#6b6b6b,color:#ffffff
+style boundary fill:none,stroke:none
+

@@ -1,0 +1,31 @@
+---
+title: "TaskFlow — Sequence Diagram: Új feladat létrehozása (Create a task)"
+---
+sequenceDiagram
+    autonumber
+    actor User as Projekt tag / Admin
+    participant UI as Web UI
+    participant API as Application / API
+    participant Auth as Identity & Access
+    participant Tasks as Tasks Modul
+    participant DB as Relational Database
+
+    User->>UI: Kitölti az új feladat adatait és rákattint a "Mentés" gombra
+    UI->>API: POST /api/tasks (cím, leírás, prioritás, határidő + token)
+
+    API->>Auth: checkPermission(userId, projectId, "CREATE_TASK")
+
+    alt Jogosult felhasználó (Happy Path)
+        Auth-->>API: Engedélyezve (Allowed)
+        API->>Tasks: createTask(taskData)
+        Tasks->>Tasks: Kötelező mezők validálása (cím nem üres)
+        Tasks->>DB: INSERT INTO tasks (...) VALUES (...)
+        DB-->>Tasks: Mentett feladat (id, status = "TO_DO")
+        Tasks-->>API: TaskDTO
+        API-->>UI: 201 Created (TaskDTO)
+        UI-->>User: Megjeleníti az új feladatot a "To Do" oszlopban
+    else Jogosulatlan felhasználó (Negatív ág)
+        Auth-->>API: Megtagadva (Denied)
+        API-->>UI: 403 Forbidden (Nincs jogosultság a művelethez)
+        UI-->>User: Hibaüzenetet jelenít meg ("Nincs jogosultságod feladatot létrehozni")
+    end
