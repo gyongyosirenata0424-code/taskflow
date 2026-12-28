@@ -1,0 +1,23 @@
+---
+title: "TaskFlow — User Flow: Új feladat létrehozása (Create a task)"
+---
+flowchart TD
+    start([Felhasználó megnyitja a projektet]) --> board["<b>WF-01: Kanban Tábla / Task Lista</b><br/>Betölti a feladatokat (GET /tasks)"]
+    board --> click_new["Rákattint az <b>'+ Új feladat'</b> gombra<br/><i>(Primary Action)</i>"]
+    click_new --> modal["<b>WF-02: Új feladat modális űrlap</b><br/>Mezők: Cím, Leírás, Prioritás, Felelős, Határidő"]
+
+    modal --> decision_cancel{"Művelet választása"}
+    decision_cancel -->|"Mégse / X (Cancel)"| board
+    decision_cancel -->|"Mentés (Primary Action)"| validate{"Kliens és API validáció<br/>(title nem üres, jogosultság OK?)"}
+
+    validate -->|"Hibás / Üres cím (400 / 403)"| error_state["<b>WF-03: Validation / Error állapot</b><br/>Piros hibaüzenet az űrlapon,<br/>a már beírt adatok megmaradnak"]
+    error_state --> modal
+
+    validate -->|"Érvényes (201 Created)"| success["Sikeres mentés feedback üzenet<br/><i>('Feladat létrehozva' toast)</i>"]
+    success --> update_board["Az új kártya megjelenik a <b>'To Do'</b> oszlopban"]
+    update_board --> end_node([Folyamat vége])
+
+    style start fill:#08427b,color:#fff
+    style end_node fill:#08427b,color:#fff
+    style error_state fill:#f8d7da,stroke:#dc3545,color:#721c24
+    style success fill:#d4edda,stroke:#28a745,color:#155724
