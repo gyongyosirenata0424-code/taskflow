@@ -16,3 +16,13 @@ Week 1 – project setup and initial backlog.
 
 ## Development
 The implementation stack will be finalized later. Never commit secrets to the repository.
+
+## Development
+The implementation stack is Java 17 with Apache Maven. Never commit secrets to the repository.
+
+### Code Quality & Build Check
+Run the following commands to verify code formatting and compilation before opening a Pull Request:
+- Check formatting: `mvn spotless:check`
+- Auto-format code: `mvn spotless:apply`
+- Compile project: `mvn compile`
+
